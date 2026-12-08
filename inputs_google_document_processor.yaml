@@ -1,0 +1,108 @@
+# Inputs for the run_doc_processor_from_yaml() function, which uses the GoogleDocumentProcessor class.
+#-------------------------------------------------
+general_info:
+    # The project_id is found by going to the welcome page for the Google Cloud project
+    # (https://console.cloud.google.com/welcome?project=...) and clicking on "Dashboard" - the project ID
+    # is shown under "Project number." There is also a "Project ID" shown - do not use that value for
+    # this variable.
+    project_id: 1095146523031
+    # location can be 'us' or 'eu', for the United States and Europe, respectively.
+    location: 'us'
+    # Name of the credentials file, which must be present in the same directory as google_document_processor.py.
+    credential_path: 'INSERT_NAME.json'
+#-------------------------------------------------
+bucket_info:
+    # Name of the first directory in the Google bucket (f'gs://{bucket_name}/') that will be used. Meant to correspond
+    # with the name of the organization providing the documents.
+    bucket_name: 'newts'
+    # Document groups defined by the organization. These document groups should be the names of directories present
+    # in the Google bucket directory gs://bucket_name/Original Documents/. For example, the documents for the group
+    # name GROUP_A would be located in gs://bucket_name/Original Documents/GROUP_A.
+    group_names: ['Meadville Files May 6 2025',
+                  'Meadville On-Site Data Collection',
+                  'SW PA DEP Visit July 2025_Pittsburgh']
+#-------------------------------------------------
+processor_info:
+    # Name of the processor currently being used - applies when either run_processors or split_documents is True.
+    processor_name: 'Mountain_Research_Splitter'
+    # The processor_id and processor_version_id are found by going to the welcome page for the Google Cloud project,
+    # searching for "document ai," selecting the Document AI page, going to "My processors" (on the left), and
+    # choosing the processor from the list. The next page shows the processor ID under "Basic information." If you
+    # click on "Deploy & use" on the left, the version ID is shown there.
+    processor_id: a56094fcfbe0e91c
+    processor_version_id: a5231a1b6281c93
+    # If split_documents is True, processor_labels must be given as a list of string values - the names of the labels 
+    # labels used by the current processor. If split_documents is False, then processor_labels can be given as 'None'.
+    processor_labels: ['Analytical_Report_Details', 'Analytical_Report_Summary']  # 'None'
+    # The processor_type can be 'splitter', 'classifier', 'extractor', or a more specific name included in one of these global 
+    # variables in google_document_processor.py: SPLITTER_PROCESSOR_TYPES, CLASSIFIER_PROCESSOR_TYPES, EXTRACTOR_PROCESSOR_TYPES.
+    processor_type: 'splitter'
+    # If the current processor (processor_name) does not use results from a previous splitting run, give both previous_processor and 
+    # and 'label_from_prev_processor' as 'None'.
+    # If a processor is being run on results from a previous processor run (prev_processor_name), it always takes its
+    # inputs from a certain folder (label_from_prev_processor) under the "Split Documents" directory 
+    # ('gs://bucket_name/Split Documents/group_name/previous_processor/label_from_previous_processor'). If the current processor is 
+    # not using the results from a previous processor, both prev_processor_name and label_from_prev_processor
+    # should be set to 'None' - then, the inputs will be taken from either the "Original Documents" or "Preprocessed Documents"
+    # directories (depending on use_preprocessed_docs - e.g., 'gs://bucket_name/Original Documents/group_name')
+    prev_processor_name: 'NEWTS_Company_Splitter'   # 'None'
+    label_from_prev_processor: 'Mountain_Research'  # 'None'
+#-------------------------------------------------
+run_options:
+    # The run_processors option specifies if the method batch_process_documents_with_auto_batching() should be used.
+    # That method runs the Google Document AI processors on input documents, creating .json files specifying how
+    # the documents would be split. It does not actually split the documents, however, that functionality is
+    # performed with the split_documents() method. For a given set of documents, the split_documents() method
+    # cannot be run until the batch_process_documents_with_auto_batching() method has been run for those documents.
+    # Running the processors can be VERY expensive. The cost increases with the number of pages assessed.
+    run_processors: True
+    # Specifies if the method split_documents() should be used. That method cannot be run for a given set of documents 
+    # until the batch_process_documents_with_auto_batching() method has been run for those documents. The split_documents() 
+    # method uses the .json files produced by batch_process_documents_with_auto_batching() method to split the documents.
+    split_documents: False
+    # Specifies if the PDF preprocessing step (rectify_pdfs.py) should be run prior to running Document AI processors
+    # or splitting documents. Reads from gs://bucket_name/Original Documents/ (or its group subfolders) and writes
+    # preprocessed PDFs to gs://bucket_name/Preprocessed Documents/ (or its group subfolders) with -a and -f enabled.
+    run_preprocessing: False
+    # If the input documents were not produced by previous splitting runs, use_preprocessed_docs specifies if those
+    # documents are the original, unmodified docuements (False) or if they have been processed for improved performance
+    # (True). Such processing can include changing a vector image to a rasterized image, rotating the image to allow for
+    # horizontal text (helps with text extraction), and adjustments to image contrast.
+    use_preprocessed_docs: False
+    # The keys are the group names, the values are either 'None' (run all files in the input directory) or a list of
+    # file names to run for that group (file name and extension, not the whole pathway - the whole pathway is added
+    # automatically). Inputs for files_to_run only have an impact when run_processors is True (no impacts for when 
+    # split_documents is True and run_processos is False).
+    files_to_run:
+        Meadville Files May 6 2025: 'None'
+        Meadville On-Site Data Collection: 'None'     # Example of how specific files would be given for a particular group:
+        SW PA DEP Visit July 2025_Pittsburgh: 'None'  # ['20250722131209459_LabAnalysisResults_2_Mountain_Research_1.pdf', '20250722131415465_LabAnalysisResults_2_Mountain_Research_1.pdf']
+    # If True, requires files_to_run to be provided as a non-empty list of filenames and raises a ValueError if
+    # files_to_run is None or empty (prevents accidentally processing/splitting all files in the GCS bucket).
+    require_explicit_files: False
+    # The keys are the group names, the values are either 'None' (run all files in the input directory) or a list of
+    # file names to skip over for that group (file name and extension, not the whole pathway - the whole pathway is added
+    # automatically). If files_to_run is given as a list of file names, then the files_to_skip value for that group name 
+    # will have no impact. Inputs for files_to_skip only have an impact when run_processors is True (no impacts for when 
+    # split_documents is True and run_processos is False).
+    files_to_skip:
+        Meadville Files May 6 2025: 'None'
+        Meadville On-Site Data Collection: 'None'     # Example of how specific files would be given for a particular group:
+        SW PA DEP Visit July 2025_Pittsburgh: 'None'  # ['20250721090544920_LabAnalysisResults_1_Mountain_Research_1.pdf', '20250721090544920_LabAnalysisResults_4_Mountain_Research_1.pdf']
+    # If this is True, .json files saved to the local_out_dir will be used to add to the files_to_skip - prevents
+    # files from being rerun (as long as they were run on the computer currently being used).
+    update_files_to_skip_by_local: True
+    # If this is True, documents of the type file_extension (defined above) present in the Google bucket output directory
+    # (f'gs://{bucket_output_dir}/{group_name}/{processor_name}') will be added to the files_to_skip list - prevents files
+    # from being rerun. If update_files_to_skip_by_local and update_files_to_skip_by_cloud are set to False, all files
+    # will be rerun. Running Google processors can be very expensive!
+    update_files_to_skip_by_cloud: True
+    # File extension for the documents being processed. Currently, split_documents() can only handle PDFs. Included so
+    # that file extensions are not hard coded into GoogleDocumentProcessor. Once split_documents() is updated to handle
+    # other document types, this value can be changed.
+    file_extension: '.pdf'
+    # Document batch size for the method batch_process_documents_with_auto_batching(), which is used when run_processors is True.
+    max_batch_size: 5000
+    # Used in google.cloud.documentai.DocumentOutputConfig.GcsOutputConfig(), which is used when run_processors is True.
+    field_mask: 'text,entities,pages.pageNumber'
+#-------------------------------------------------

@@ -1,0 +1,12 @@
+*.json
+.env
+.DS_Store
+*data_dump*
+stats/
+__pycache__
+*logger.txt
+old/
+MtSimonRecordsWithNotes/
+*.zip
+*.txt
+output/*

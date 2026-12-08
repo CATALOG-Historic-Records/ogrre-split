@@ -10,3 +10,7 @@ MtSimonRecordsWithNotes/
 *.zip
 *.txt
 output/*
+build/
+dist/
+*.egg-info/
+.eggs/

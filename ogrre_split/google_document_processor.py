@@ -2695,7 +2695,8 @@ def run_doc_processor_from_yaml(yaml_filename, run_preprocessing=DEFAULT_KW_ARG_
             doc_processor.split_documents()
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    """CLI entry point for running GoogleDocumentProcessor from YAML or defaults."""
     # If the keyword argument run_processors is True, run_doc_processor() uses the _()
     # method to run Google Document AI processors. The processors produce files on the local computer and on the Google
     # bucket used. Those files specify how the documents can be split. That method does not actually perform the splitting,
@@ -2703,8 +2704,6 @@ if __name__ == "__main__":
     # split the documents. Specifically, split_documents() uses the output of batch_process_documents_with_auto_batching()
     # (instructions for how the documents can be split) to split the documents.
     # TODO Currently, split_documents() only works with PDFs.
-
-    __spec__ = None
 
     # Inputs
     use_yaml = True
@@ -2743,7 +2742,7 @@ if __name__ == "__main__":
     parser.add_argument('--split_documents', type=bool, dest='split_documents',
                         default=split_documents, help='Use Splitting Instructions To Split The Documents')
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if use_yaml:
         run_doc_processor_from_yaml(
@@ -2758,3 +2757,9 @@ if __name__ == "__main__":
             run_processors=args.run_processors,
             split_documents=args.split_documents,
         )
+
+
+if __name__ == "__main__":
+    __spec__ = None
+    main()
+

@@ -1,17 +1,55 @@
-# Running `google_document_processor.py` Splitter Script
+# `ogrre-split`
 
-The `google_document_processor.py` script executes Google Document AI processor workflows (specifically document splitters, classifiers, and extractors) against documents stored in Google Cloud Storage (GCS) buckets.
+The `ogrre-split` package provides Google Document AI processor workflows (specifically document splitters, classifiers, and extractors) against documents stored in Google Cloud Storage (GCS) buckets.
+
+---
+
+## Installation
+
+### Install from GitHub in another repository
+```bash
+pip install "ogrre-split @ git+https://github.com/CATALOG-Historic-Records/ogrre-split.git@main"
+```
+
+Or add the following line to your project's `requirements.txt`:
+```text
+ogrre-split @ git+https://github.com/CATALOG-Historic-Records/ogrre-split.git@main
+```
+
+To also install the optional PDF preprocessing dependency (`ogrre-preprocess`):
+```bash
+pip install "ogrre-split[preprocess] @ git+https://github.com/CATALOG-Historic-Records/ogrre-split.git@main"
+```
+
+### Local editable install (for development)
+```bash
+pip install -e /path/to/ogrre-split
+```
+
+---
+
+## Importing in Python
+
+```python
+from ogrre_split import (
+    GoogleDocumentProcessor,
+    run_doc_processor,
+    run_doc_processor_from_yaml,
+)
+```
+
+For backwards compatibility, `from google_document_processor import GoogleDocumentProcessor` is also supported.
 
 ---
 
 ## Setting Up GCP Credentials JSON File
 
-To allow `google_document_processor.py` to authenticate with Google Cloud services (Document AI and Google Cloud Storage), you must provide a valid GCP Service Account JSON key file.
+To allow `ogrre-split` to authenticate with Google Cloud services (Document AI and Google Cloud Storage), you must provide a valid GCP Service Account JSON key file (or rely on Application Default Credentials / `GOOGLE_APPLICATION_CREDENTIALS`).
 
 1. **Obtain Service Account Key**: Download a service account JSON key file with appropriate roles (e.g., Document AI Editor/Viewer and Storage Object Admin) from the Google Cloud Console.
-2. **Place in Working Directory**: Move the `.json` key file into the `doc-processors` directory alongside `google_document_processor.py`.
+2. **Place in Working Directory**: Move the `.json` key file into your working directory (or pass its path to `credential_path`).
    - *Example file name*: `rloza-documentai-service-key.json` or `your-service-account-key.json`
-3. **Automatic Environment Configuration**: At runtime, `google_document_processor.py` validates the `.json` file extension and automatically sets `os.environ['GOOGLE_APPLICATION_CREDENTIALS']` to point to the designated key file.
+3. **Automatic Environment Configuration**: At runtime, `GoogleDocumentProcessor` validates the `.json` file extension and automatically sets `os.environ['GOOGLE_APPLICATION_CREDENTIALS']` to point to the designated key file.
 
 ---
 
@@ -19,7 +57,7 @@ To allow `google_document_processor.py` to authenticate with Google Cloud servic
 
 Configuration for running the document processor is controlled via a YAML file (default: `inputs_google_document_processor.yaml`).
 
-1. Open `inputs_google_document_processor.yaml` (or your custom YAML input file) in the `doc-processors` directory.
+1. Open `inputs_google_document_processor.yaml` (or your custom YAML input file) in your working directory.
 2. Under the `general_info` section, update the `credential_path` key to match the filename of your GCP credentials JSON file:
 
 ```yaml
@@ -28,7 +66,7 @@ general_info:
     project_id: 1095146523031
     # Location for the Document AI API ('us' or 'eu')
     location: 'us'
-    # Name of the credentials JSON file located in the doc-processors directory
+    # Path or filename of the credentials JSON file
     credential_path: 'your-service-account-key.json'
 ```
 
@@ -50,20 +88,24 @@ general_info:
 
 ## Commands for Running the Splitter
 
-You can run `google_document_processor.py` directly from the command line interface. Make sure your active terminal session is inside the `doc-processors` directory.
+Once installed, you can run the CLI via `ogrre-split`, `python -m ogrre_split`, or directly via `python google_document_processor.py` from the `ogrre-split` repository directory.
 
 ### 1. Default Run (Using `inputs_google_document_processor.yaml`)
 Run the script using the default configuration settings:
 ```bash
+ogrre-split
+# or:
+python -m ogrre_split
+# or:
 python google_document_processor.py
 ```
 
 ### 2. Specifying a Custom Input YAML File
 Use the `--file` flag to specify a custom YAML configuration file:
 ```bash
-python google_document_processor.py --file inputs_google_document_processor.yaml
+ogrre-split --file inputs_google_document_processor.yaml
 ```
-See inputs_google_document_processor.yaml for details on configurable settings
+See `inputs_google_document_processor.yaml` for details on configurable settings.
 
 ### 3. Execution Control Command Options
 

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ogrre-split"
+version = "0.1.0"
+description = "Google Document AI batch processing and document splitting utilities for OGRRE"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "google-api-core",
+    "google-cloud-documentai",
+    "google-cloud-storage",
+    "pymongo",
+    "pypdf",
+    "PyYAML",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+preprocess = [
+    "ogrre-preprocess @ git+https://github.com/CATALOG-Historic-Records/ogrre-preprocess.git@main",
+]
+
+[project.scripts]
+ogrre-split = "ogrre_split.google_document_processor:main"
+
+[tool.setuptools]
+packages = ["ogrre_split"]
+py-modules = ["google_document_processor"]
